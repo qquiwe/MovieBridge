@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+cinema.db
+.pytest_cache/
