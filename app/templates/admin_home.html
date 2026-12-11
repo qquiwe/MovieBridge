@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Адміністрування{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Адміністрування</h1>
+<div class="flex gap-4 text-sm mb-6">
+  <a href="/admin/reviews" class="text-amber-400">Модерація рецензій ({{ stats.pending }})</a>
+  <a href="/admin/titles" class="text-amber-400">Тайтли ({{ stats.titles }})</a>
+  <span class="text-slate-400">Користувачів: {{ stats.users }} · Пропозицій: {{ stats.offers }}</span>
+</div>
+<form action="/admin/refresh" method="post" class="mb-6">
+  <button class="border border-slate-600 rounded px-3 py-1.5 text-sm hover:border-amber-400">Оновити доступність усіх тайтлів</button>
+  <span class="text-xs text-slate-500 ml-2">Увага: кожен тайтл — окремий запит до API з денним лімітом.</span>
+</form>
+<h2 class="text-lg font-semibold mb-2">Платформи</h2>
+<p class="text-xs text-slate-500 mb-3">Шаблон пошуку має містити {query}, напр. https://сайт/search?q={query}. Якщо шаблон порожній, користувач отримує посилання на сторінку JustWatch/TMDb.</p>
+<div class="space-y-2">
+  {% for p in platforms %}
+  <form action="/admin/platforms/{{ p.id }}" method="post" class="grid md:grid-cols-[1fr_1fr_2fr_auto_auto] gap-2 items-center bg-slate-900 border border-slate-800 rounded p-2 text-sm">
+    <input name="name" value="{{ p.name }}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1">
+    <input name="home_url" value="{{ p.home_url or '' }}" placeholder="Головна сторінка" class="bg-slate-950 border border-slate-700 rounded px-2 py-1">
+    <input name="search_url_template" value="{{ p.search_url_template or '' }}" placeholder="Шаблон пошуку з {query}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1">
+    <label class="flex items-center gap-1"><input type="checkbox" name="is_active" value="1" {{ 'checked' if p.is_active }}> активна</label>
+    <span class="flex gap-2">
+      <button class="bg-amber-400 text-slate-900 rounded px-2 py-1">Зберегти</button>
+      <button formaction="/admin/platforms/{{ p.id }}/delete" class="text-rose-400">Видалити</button>
+    </span>
+  </form>
+  {% endfor %}
+</div>
+<form action="/admin/platforms" method="post" class="grid md:grid-cols-[1fr_1fr_2fr_auto] gap-2 mt-4 text-sm">
+  <input name="name" required placeholder="Нова платформа" class="bg-slate-900 border border-slate-700 rounded px-2 py-1">
+  <input name="home_url" placeholder="Головна сторінка" class="bg-slate-900 border border-slate-700 rounded px-2 py-1">
+  <input name="search_url_template" placeholder="Шаблон пошуку з {query}" class="bg-slate-900 border border-slate-700 rounded px-2 py-1">
+  <button class="bg-amber-400 text-slate-900 rounded px-3 py-1">Додати</button>
+</form>
+{% endblock %}

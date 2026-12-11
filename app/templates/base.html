@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MovieBridge{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+{% if demo %}
+<div class="bg-amber-500 text-slate-900 text-sm text-center py-1 px-2">
+  Демо-режим: показано приклади, а доступність на платформах вигадана. Додайте TMDB_API_KEY у файл .env, щоб побачити справжні дані.
+</div>
+{% endif %}
+<header class="border-b border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-4">
+    <a href="/" class="text-xl font-bold text-amber-400">MovieBridge</a>
+    <form action="/search" method="get" class="flex-1 min-w-[200px]">
+      <input name="q" placeholder="Назва, актор або режисер…" value="{{ request.query_params.get('q', '') }}"
+             class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-1.5 focus:outline-none focus:border-amber-400">
+    </form>
+    <nav class="flex items-center gap-4 text-sm">
+      {% if user %}
+        <a href="/recommendations" class="hover:text-amber-400">Рекомендації</a>
+        <a href="/watchlist" class="hover:text-amber-400">Обране</a>
+        <a href="/subscriptions" class="hover:text-amber-400">Мої підписки</a>
+        {% if user.is_admin %}<a href="/admin" class="text-rose-400 hover:text-rose-300">Адмін</a>{% endif %}
+        <a href="/profile" class="hover:text-amber-400">{{ user.name }}</a>
+        <form action="/logout" method="post"><button class="text-slate-400 hover:text-white">Вийти</button></form>
+      {% else %}
+        <a href="/login" class="hover:text-amber-400">Вхід</a>
+        <a href="/register" class="bg-amber-400 text-slate-900 rounded px-3 py-1 font-medium hover:bg-amber-300">Реєстрація</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+  {% if msg %}<div class="mb-4 rounded bg-emerald-900/50 border border-emerald-700 px-4 py-2 text-sm">{{ msg }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="border-t border-slate-800 text-xs text-slate-500 py-4 px-4 text-center">
+  Цей продукт використовує TMDb API, але не схвалений і не сертифікований TMDb. Дані про доступність: JustWatch.
+  Прямі посилання: Streaming Availability API.
+</footer>
+</body>
+</html>

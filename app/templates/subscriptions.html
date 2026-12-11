@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Мої підписки{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-1">Мої підписки</h1>
+<p class="text-slate-400 mb-4">Позначте сервіси, на які ви підписані. Ми підсвічуватимемо їх у картках і підвищимо в рекомендаціях.</p>
+<form method="post" action="/subscriptions" class="space-y-2 max-w-md">
+  {% for p in platforms %}
+  <label class="flex items-center gap-3 bg-slate-900 border border-slate-800 rounded px-4 py-3">
+    <input type="checkbox" name="platform" value="{{ p.id }}" {{ 'checked' if p.id in mine }}> {{ p.name }}
+  </label>
+  {% endfor %}
+  <button class="bg-amber-400 text-slate-900 font-medium rounded px-4 py-2 mt-2">Зберегти</button>
+</form>
+{% endblock %}

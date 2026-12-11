@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import grid %}
+{% block title %}Обране{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Обране</h1>
+{% if items %}{{ grid(items) }}{% else %}<p class="text-slate-400">Список порожній. Додавайте тайтли з їхніх карток.</p>{% endif %}
+{% endblock %}

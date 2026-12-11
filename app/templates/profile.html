@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Профіль{% endblock %}
+{% block content %}
+<form method="post" action="/profile" class="max-w-sm mx-auto bg-slate-900 border border-slate-800 rounded-lg p-6 space-y-3">
+  <h1 class="text-xl font-bold">Профіль</h1>
+  {% if error %}<div class="text-sm text-rose-400">{{ error }}</div>{% endif %}
+  <div class="text-sm text-slate-400">{{ user.email }}</div>
+  <input name="name" required value="{{ user.name }}" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <div class="text-sm text-slate-400 pt-2">Змінити пароль (необов'язково)</div>
+  <input name="old_password" type="password" placeholder="Поточний пароль" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <input name="new_password" type="password" placeholder="Новий пароль" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <button class="w-full bg-amber-400 text-slate-900 font-medium rounded py-2">Зберегти</button>
+</form>
+{% endblock %}

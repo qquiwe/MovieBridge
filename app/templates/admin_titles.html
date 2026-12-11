@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Тайтли</h1>
+<table class="w-full text-sm">
+  <tr class="text-left text-slate-400"><th>Назва</th><th>Рік</th><th>Тип</th><th></th></tr>
+  {% for t in titles %}
+  <tr class="border-t border-slate-800">
+    <td class="py-1"><a class="hover:text-amber-400" href="/title/{{ t.media_type }}/{{ t.tmdb_id }}">{{ t.title }}</a></td>
+    <td>{{ t.release_year or '—' }}</td><td>{{ t.media_type }}</td>
+    <td class="text-right"><form method="post" class="inline-flex gap-3">
+      <button formaction="/admin/titles/{{ t.id }}/refresh" class="text-amber-400">Оновити</button>
+      <button formaction="/admin/titles/{{ t.id }}/delete" class="text-rose-400">Видалити</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+<a href="/admin" class="text-amber-400 text-sm mt-4 inline-block">← Назад</a>
+{% endblock %}

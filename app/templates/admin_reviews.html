@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Модерація рецензій</h1>
+{% if not reviews %}<p class="text-slate-400">Немає рецензій на розгляді.</p>{% endif %}
+<div class="space-y-3">
+{% for r in reviews %}
+  <div class="bg-slate-900 border border-slate-800 rounded p-3">
+    <div class="text-sm text-slate-400">{{ r.user.name }} про «{{ r.title.title }}» · ★ {{ r.score }}</div>
+    <p class="my-2">{{ r.text }}</p>
+    <form method="post" class="flex gap-3 text-sm">
+      <button formaction="/admin/reviews/{{ r.id }}/approve" class="bg-emerald-600 rounded px-3 py-1">Схвалити</button>
+      <button formaction="/admin/reviews/{{ r.id }}/reject" class="bg-rose-700 rounded px-3 py-1">Відхилити</button>
+    </form>
+  </div>
+{% endfor %}
+</div>
+<a href="/admin" class="text-amber-400 text-sm mt-4 inline-block">← Назад</a>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Реєстрація{% endblock %}
+{% block content %}
+<form method="post" action="/register" class="max-w-sm mx-auto bg-slate-900 border border-slate-800 rounded-lg p-6 space-y-3">
+  <h1 class="text-xl font-bold">Реєстрація</h1>
+  {% if error %}<div class="text-sm text-rose-400">{{ error }}</div>{% endif %}
+  <input name="name" required placeholder="Ім'я" value="{{ form.get('name', '') }}" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <input name="email" type="email" required placeholder="Електронна пошта" value="{{ form.get('email', '') }}" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <input name="password" type="password" required placeholder="Пароль (8+ символів, літери й цифри)" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <input name="password2" type="password" required placeholder="Повторіть пароль" class="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2">
+  <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="accept" value="1" class="mt-1"> Погоджуюся з умовами користування сервісом</label>
+  <button class="w-full bg-amber-400 text-slate-900 font-medium rounded py-2">Зареєструватися</button>
+</form>
+{% endblock %}

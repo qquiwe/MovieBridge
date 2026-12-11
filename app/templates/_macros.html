@@ -1,0 +1,19 @@
+{% macro card(t) %}
+<a href="/title/{{ t.media_type }}/{{ t.tmdb_id }}" class="group block bg-slate-900 rounded-lg overflow-hidden border border-slate-800 hover:border-amber-400">
+  {% if t.poster_url %}
+    <img src="{{ t.poster_url }}" alt="{{ t.title }}" class="w-full aspect-[2/3] object-cover" loading="lazy">
+  {% else %}
+    <div class="w-full aspect-[2/3] bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center p-3 text-center text-slate-400">{{ t.title }}</div>
+  {% endif %}
+  <div class="p-2">
+    <div class="font-medium text-sm truncate group-hover:text-amber-400">{{ t.title }}</div>
+    <div class="text-xs text-slate-400">{{ t.release_year or '—' }} · {{ 'Серіал' if t.media_type == 'tv' else 'Фільм' }}
+      {% if t.vote_average %} · ★ {{ '%.1f' % t.vote_average }}{% endif %}</div>
+  </div>
+</a>
+{% endmacro %}
+{% macro grid(items) %}
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+  {% for t in items %}{{ card(t) }}{% endfor %}
+</div>
+{% endmacro %}

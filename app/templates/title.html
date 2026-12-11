@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<div class="grid md:grid-cols-[260px_1fr] gap-6">
+  <div>
+    {% if t.poster_url %}<img src="{{ t.poster_url }}" alt="{{ t.title }}" class="rounded-lg w-full">
+    {% else %}<div class="aspect-[2/3] rounded-lg bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center p-4 text-center text-slate-400">{{ t.title }}</div>{% endif %}
+  </div>
+  <div>
+    <h1 class="text-3xl font-bold">{{ t.title }} <span class="text-slate-400 text-xl">({{ t.release_year or '—' }})</span></h1>
+    {% if t.original_title and t.original_title != t.title %}<div class="text-slate-400">{{ t.original_title }}</div>{% endif %}
+    <div class="mt-2 text-sm text-slate-300 flex flex-wrap gap-x-4 gap-y-1">
+      <span>{{ 'Серіал' if t.media_type == 'tv' else 'Фільм' }}</span>
+      {% if t.vote_average %}<span>TMDb: ★ {{ '%.1f' % t.vote_average }}</span>{% endif %}
+      {% if avg %}<span>Оцінка користувачів: ★ {{ '%.1f' % avg }}</span>{% endif %}
+      {% if t.genres %}<span>{{ t.genres | join(', ') }}</span>{% endif %}
+    </div>
+    {% if t.overview %}<p class="mt-4 text-slate-200">{{ t.overview }}</p>{% endif %}
+    {% if t.directors %}<p class="mt-3 text-sm text-slate-400"><b>Режисер:</b> {{ t.directors | join(', ') }}</p>{% endif %}
+    {% if t.cast_names %}<p class="mt-3 text-sm text-slate-400"><b>У ролях:</b> {{ t.cast_names | join(', ') }}</p>{% endif %}
+
+    {% if user %}
+    <form action="/title/{{ t.media_type }}/{{ t.tmdb_id }}/watchlist" method="post" class="mt-4">
+      <button class="border border-slate-600 rounded px-3 py-1.5 text-sm hover:border-amber-400">
+        {{ 'Видалити з обраного' if in_watchlist else 'Додати до обраного' }}</button>
+    </form>
+    {% endif %}
+
+    <h2 class="text-xl font-semibold mt-8 mb-3">Де дивитися в Україні</h2>
+    {% if offers %}
+    <div class="space-y-2">
+      {% for o in offers %}
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 border {{ 'border-emerald-600' if o.platform_id in my_ids and o.offer_type in ('subscription', 'free') else 'border-slate-800' }} rounded-lg px-4 py-3">
+        <div>
+          <div class="font-medium">{{ o.platform.name }}
+            {% if o.platform_id in my_ids %}<span class="text-xs text-emerald-400 ml-1">ваша підписка</span>{% endif %}</div>
+          <div class="text-xs text-slate-400">
+            {{ {'subscription': 'За підпискою', 'free': 'Безкоштовно', 'rent': 'Оренда', 'buy': 'Купівля'}[o.offer_type] }}
+            {% if o.price %} · {{ o.price }}{% endif %}
+            {% if o.audio_uk %} · українське озвучення{% endif %}
+            {% if o.subs_uk %} · українські субтитри{% endif %}
+          </div>
+        </div>
+        <a href="{{ o.link }}" target="_blank" rel="noopener noreferrer"
+           class="bg-amber-400 text-slate-900 text-sm font-medium rounded px-3 py-1.5 hover:bg-amber-300">
+          {{ 'Дивитися' if o.link_kind == 'direct' else ('Знайти на платформі' if o.link_kind == 'search' else 'Де дивитися') }} →</a>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-xs text-slate-500 mt-2">Дані оновлено: {{ t.availability_checked_at.strftime('%d.%m.%Y %H:%M') if t.availability_checked_at else 'невідомо' }} (UTC).
+      Кнопка «Знайти на платформі» веде на пошук за назвою, а «Де дивитися» — на сторінку JustWatch/TMDb.</p>
+    {% else %}
+    <p class="text-slate-400">Для цього тайтла немає легальних пропозицій у нашому регіоні (або дані ще не отримано).</p>
+    {% endif %}
+
+    <h2 class="text-xl font-semibold mt-8 mb-3">Оцінка та рецензії</h2>
+    {% if user %}
+    <form action="/title/{{ t.media_type }}/{{ t.tmdb_id }}/review" method="post" class="bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-2">
+      <label class="text-sm">Ваша оцінка (1–10)
+        <input type="number" name="score" min="1" max="10" required value="{{ my_review.score if my_review else '' }}"
+               class="ml-2 w-20 bg-slate-950 border border-slate-700 rounded px-2 py-1"></label>
+      <textarea name="text" rows="3" maxlength="2000" placeholder="Рецензія (необов'язково, публікується після модерації)"
+                class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1">{{ my_review.text if my_review and my_review.text else '' }}</textarea>
+      {% if my_review and my_review.status == 'pending' %}<div class="text-xs text-amber-400">Ваша рецензія очікує модерації.</div>{% endif %}
+      {% if my_review and my_review.status == 'rejected' %}<div class="text-xs text-rose-400">Рецензію відхилено модератором.</div>{% endif %}
+      <button class="bg-amber-400 text-slate-900 rounded px-3 py-1.5 text-sm font-medium">Зберегти</button>
+    </form>
+    {% else %}<p class="text-sm text-slate-400"><a href="/login?next=/title/{{ t.media_type }}/{{ t.tmdb_id }}" class="text-amber-400">Увійдіть</a>, щоб оцінити тайтл.</p>{% endif %}
+    <div class="mt-4 space-y-3">
+      {% for r in reviews %}
+      <div class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+        <div class="text-sm text-slate-400">{{ r.user.name }} · ★ {{ r.score }} · {{ r.created_at.strftime('%d.%m.%Y') }}</div>
+        <p class="mt-1">{{ r.text }}</p>
+        {% if user and (user.id == r.user_id or user.is_admin) %}
+        <form action="/review/{{ r.id }}/delete" method="post" class="mt-1"><button class="text-xs text-rose-400">Видалити</button></form>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
